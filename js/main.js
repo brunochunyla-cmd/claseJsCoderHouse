@@ -13,7 +13,7 @@ class Producto {
         }
 
         if (cantidad > this.stock) {
-            console.log("no hay stock suficiente de " + this.producto)
+            console.log("no hay stock suficiente de " + this.producto + ". Stock disponible: " + this.stock);
             return false;
         }
 
@@ -42,15 +42,11 @@ function procesoCompra(producto) {
         let totalProductos = subTotal(cantidadProductos, producto.precio);
         console.log("El total a pagar por " + cantidadProductos + " " + producto.producto + " es: $" + totalProductos);
         totalCompra = sumaCompra(totalCompra, totalProductos);
-
     }
-}
-function restaStock(stock, cantidad) {
-    return stock - cantidad;
-}
 
-const sumaCompra = function (total, subtotal) {
-    return total + subtotal;
+    const sumaCompra = function (total, subtotal) {
+        return total + subtotal;
+    }
 }
 
 const subTotal = (cantidad, precio) => cantidad * precio;
@@ -77,8 +73,8 @@ function caseCupon() {
     }
 }
 function buscarProducto() {
-    let productoBuscado = prompt("Ingrese el nombre del producto que desea buscar:");
-    let resultado = productos.find(p => p.producto === productoBuscado);
+    let productoBuscado = prompt("Ingrese el nombre del producto que desea buscar:").trim().toLowerCase();
+    let resultado = productos.find(p => p.producto.toLowerCase() === productoBuscado);
     if (resultado) {
 
         console.log("El producto " + resultado.producto + " se encuentra disponible.");
@@ -98,37 +94,60 @@ function caseFinalizar() {
         seguirComprando = false
     }
 }
+function filtroCategoria() {
+    let categoria = prompt("Ingrese la categoría que desea filtrar:").trim().toLowerCase();
+    let resultado = productos.filter(p => p.categoria.toLowerCase() === categoria);
+
+    if (categoria === "" || resultado.length === 0) {
+        console.log("no existe la siguiente categoria: " + categoria);
+    } else {
+        console.log("productos de la categoria " + categoria + ":");
+        for (const p of resultado) {
+            console.log("✅" + p.producto + "-$" + p.precio);
+        }
+    }
+}
+function listaPrecios() {
+    let lista = productos.map(p => p.producto + " - $" + p.precio);
+
+    console.log("Lista de precios:");
+    for (const item of lista) {
+        console.log(item);
+    }
+}
 console.log("===================================");
 console.log("=====Bienvenido a CoderSport!======");
 console.log("===================================");
-console.log("--------opcion 1: Zapatillas-------");
-console.log("--------opcion 2: Remeras----------");
-console.log("--------opcion 3: Pelotas----------");
-console.log("--------opcion 4: Shorts-----------");
-console.log("--------opcion 5: Medias-----------");
-console.log("--------opcion 6: Cupon------------");
-console.log("--------opcion 7: Checklist--------");
-console.log("--------opcion 8: Buscar producto--");
-console.log("--------opcion 0: Finalizar compra-");
+console.log("----------opcion 1: Zapatillas---------");
+console.log("----------opcion 2: Remeras------------");
+console.log("----------opcion 3: Pelotas------------");
+console.log("----------opcion 4: Shorts-------------");
+console.log("----------opcion 5: Medias-------------");
+console.log("----------opcion 6: Cupon--------------");
+console.log("----------opcion 7: Checklist----------");
+console.log("----------opcion 8: Buscar producto----");
+console.log("----------opcion 9: Filtro x categoria-");
+console.log("----------opcion 10: Lista de precios--");
+console.log("----------opcion 0: Finalizar compra---");
 
 let producto;
 while (seguirComprando) {
     producto = prompt("Ingrese una opcion del menu: ");
     switch (producto) {
         case "1":
-            zapatilla.stock = procesoCompra(zapatilla);
+            procesoCompra(zapatilla);
             break;
         case "2":
-            remeras.stock = procesoCompra(remeras);
+            procesoCompra(remeras);
             break;
         case "3":
-            pelotas.stock = procesoCompra(pelotas);
+            procesoCompra(pelotas);
             break;
         case "4":
-            shorts.stock = procesoCompra(shorts);
+            procesoCompra(shorts);
             break;
         case "5":
-            medias.stock = procesoCompra(medias);
+            procesoCompra(medias);
             break;
         case "6":
             caseCupon();
@@ -139,6 +158,12 @@ while (seguirComprando) {
         case "8":
             buscarProducto();
             break;
+        case "9":
+            filtroCategoria();
+            break;
+        case "10":
+            listaPrecios();
+            break;
         case "0":
             caseFinalizar();
             break;
@@ -147,3 +172,4 @@ while (seguirComprando) {
     }
 
 }
+
