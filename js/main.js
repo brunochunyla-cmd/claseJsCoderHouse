@@ -8,7 +8,7 @@ class Producto {
 
     vender(cantidad) {
         if (!Number.isInteger(cantidad) || cantidad <= 0) {
-            console.log("la cantidad ingreada no es valdia.");
+            console.log("la cantidad ingresada no es valida.");
             return false;
         }
 
