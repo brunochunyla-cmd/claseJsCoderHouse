@@ -108,12 +108,12 @@ function filtroCategoria() {
     }
 }
 function listaPrecios() {
-    let lista = productos.map(p => p.producto + " - $" + p.precio);
+    let lista = productos.forEach(p => p.producto + " - $" + p.precio);
 
     console.log("Lista de precios:");
-    for (const item of lista) {
-        console.log(item);
-    }
+    productos.forEach(p => {
+        console.log(p.producto + " - $" + p.precio);
+    });
 }
 console.log("===================================");
 console.log("=====Bienvenido a CoderSport!======");
