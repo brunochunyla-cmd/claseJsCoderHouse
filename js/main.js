@@ -1,175 +1,158 @@
 class Producto {
-    constructor(producto, stock, precio, categoria) {
-        this.producto = producto;
-        this.stock = stock;
+    constructor(id, nombre, precio, stock, categoria) {
+        this.id = id;
+        this.nombre = nombre;
         this.precio = precio;
+        this.stock = stock;
         this.categoria = categoria;
     }
-
     vender(cantidad) {
         if (!Number.isInteger(cantidad) || cantidad <= 0) {
-            console.log("la cantidad ingresada no es valida.");
-            return false;
+            return { ok: false, msg: `La cantidad debe ser un número entero positivo` };
         }
-
         if (cantidad > this.stock) {
-            console.log("no hay stock suficiente de " + this.producto + ". Stock disponible: " + this.stock);
-            return false;
+            return { ok: false, msg: `no hay suficiente stock` };
         }
-
         this.stock = this.stock - cantidad;
-        return true;
+        return { ok: true, msg: `Se agregaron ${cantidad} unidades de ${this.nombre} al carrito` };
     }
 }
 
-const zapatilla = new Producto("Zapatillas", 10, 150, "calzado");
-const remeras = new Producto("Remeras", 5, 80, "indumentaria");
-const pelotas = new Producto("Pelotas", 15, 50, "accesorio");
-const shorts = new Producto("Shorts", 20, 45, "indumentaria");
-const medias = new Producto("Medias", 25, 25, "medias");
-const productos = [zapatilla, remeras, pelotas, shorts, medias];
+const productos = [
+    new Producto(1, "zapatilla", 100, 10, "calzado"),
+    new Producto(2, "remera", 50, 20, "indumentaria"),
+    new Producto(3, "short", 30, 15, "indumentaria"),
+    new Producto(4, "medias", 20, 25, "media"),
+    new Producto(5, "pelota", 15, 33, "accesorio")
+]
+const filtrarProductos = (lista, texto, categoria) => {
+    return lista.filter(producto => producto.nombre.toLowerCase().includes(texto.toLowerCase()) && (categoria === "todas" || producto.categoria === categoria))
+}
+
+const buscarPorId = (lista, id) => {
+    return lista.find(producto => producto.id === id);
+}
+
+const calcularTotal = (carrito) => {
+    return carrito.reduce((total, producto) => total + producto.precio * producto.cantidad, 0)
+}
+const aplicarDescuento = (total, porcentaje) => {
+    return total - (total * porcentaje / 100);
+}
 
 const cupones = ["coder", "pipzas", "caballedo", "pefeto"];
-
-let totalAnterior = 0;
-let totalCompra = 0;
-let seguirComprando = true;
 let descuento = 0;
 
-function procesoCompra(producto) {
-    let cantidadProductos = parseInt(prompt("ingrese la cantidad de " + producto.producto + " que desea comprar:"));
-    if (producto.vender(cantidadProductos)) {
-        let totalProductos = subTotal(cantidadProductos, producto.precio);
-        console.log("El total a pagar por " + cantidadProductos + " " + producto.producto + " es: $" + totalProductos);
-        totalCompra = sumaCompra(totalCompra, totalProductos);
-    }
+const esCuponValido = (lista, codigo) => {
+    return lista.includes(codigo.trim().toLowerCase());
+}
 
-    const sumaCompra = function (total, subtotal) {
-        return total + subtotal;
+
+
+const contenedorProductos = document.querySelector("#productos");
+
+const cardsProductos = (lista, contenedor) => {
+    contenedor.innerHTML = "";
+    for (const producto of lista) {
+        let card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+        <article class="card-product">
+        <h3>${producto.nombre}</h3>
+        <p> precio: $${producto.precio}</p>
+        <p> stock: ${producto.stock}</p>
+        <p> categoria: ${producto.categoria}</p>
+        <button data-id=${producto.id} class="btn-agregar">Agregar al carrito</button>
+        </article>`
+        contenedor.appendChild(card);
     }
 }
 
-const subTotal = (cantidad, precio) => cantidad * precio;
+cardsProductos(productos, contenedorProductos);
 
-const aplicarDescuento = (total, descuento) => total - (total * descuento);
+const inputBusqueda = document.querySelector("#input-busqueda");
+const selectCategoria = document.querySelector("#categoria-filtro");
 
-function checklist() {
-    console.log("Productos con sus categorias:");
-    for (const p of productos) {
-        console.log("✅" + p.producto + "-" + p.categoria);
-    }
+const actualizarCatalogo = () => {
+    const textoBusqueda = inputBusqueda.value;
+    const categoria = selectCategoria.value;
+    const productosFiltrados = filtrarProductos(productos, textoBusqueda, categoria);
+    cardsProductos(productosFiltrados, contenedorProductos);
 }
-function caseCupon() {
-    let cupon = prompt("ingrese cupon de descuento: ");
-    if (cupones.includes(cupon)) {
-        totalAnterior = totalCompra;
-        descuento = 0.1;
-        totalCompra = aplicarDescuento(totalCompra, descuento);
-        console.log(cupon + " es el cupon n°" + (cupones.indexOf(cupon) + 1) + " de nuestra lista de cupones!");
-        console.log("Se aplico un descuento del 10% que vera reflejado en el total de su compra al finalizar.");
-    }
-    else {
-        console.log("cupon invalido!!!");
-    }
-}
-function buscarProducto() {
-    let productoBuscado = prompt("Ingrese el nombre del producto que desea buscar:").trim().toLowerCase();
-    let resultado = productos.find(p => p.producto.toLowerCase() === productoBuscado);
-    if (resultado) {
 
-        console.log("El producto " + resultado.producto + " se encuentra disponible.");
+const carrito = [];
 
-    } else {
-        console.log("El producto " + productoBuscado + " no se encuentra en el catálogo.");
-    }
-}
-function caseFinalizar() {
-    let finalizar = prompt("desea finalizar la compra? (si/no)");
-    if (finalizar == "si") {
-        if (descuento > 0) {
-            console.log("Obtuvo un descuento de: $" + parseInt(totalAnterior - totalCompra));
+inputBusqueda.addEventListener("keyup", actualizarCatalogo)
+selectCategoria.addEventListener("change", actualizarCatalogo);
+
+const mensaje = document.querySelector("#mensaje");
+
+contenedorProductos.addEventListener("click", (evento) => {
+    if (evento.target.matches(".btn-agregar")) {
+        const id = Number(evento.target.dataset.id);
+        const producto = buscarPorId(productos, id);
+        const resultado = producto.vender(1);
+        if (resultado.ok) {
+            agregarAlCarrito(carrito, producto, 1);
+            renderCarrito(carrito, contenedorCarrito, totalCompra, descuento);
         }
-        console.log("el total de su compra es: $" + totalCompra);
-        console.log("Gracias por elegirnos! Hasta luego!");
-        seguirComprando = false
+        mensaje.textContent = resultado.msg;
+        actualizarCatalogo();
     }
-}
-function filtroCategoria() {
-    let categoria = prompt("Ingrese la categoría que desea filtrar:").trim().toLowerCase();
-    let resultado = productos.filter(p => p.categoria.toLowerCase() === categoria);
+})
 
-    if (categoria === "" || resultado.length === 0) {
-        console.log("no existe la siguiente categoria: " + categoria);
+const agregarAlCarrito = (carrito, producto, cantidad) => {
+    const existente = carrito.find(item => item.id === producto.id)
+    if (existente) {
+        existente.cantidad = existente.cantidad + cantidad
     } else {
-        console.log("productos de la categoria " + categoria + ":");
-        for (const p of resultado) {
-            console.log("✅" + p.producto + "-$" + p.precio);
-        }
+        carrito.push({ id: producto.id, nombre: producto.nombre, precio: producto.precio, cantidad: cantidad })
     }
 }
-function listaPrecios() {
-    let lista = productos.forEach(p => p.producto + " - $" + p.precio);
 
-    console.log("Lista de precios:");
-    productos.forEach(p => {
-        console.log(p.producto + " - $" + p.precio);
-    });
-}
-console.log("===================================");
-console.log("=====Bienvenido a CoderSport!======");
-console.log("===================================");
-console.log("----------opcion 1: Zapatillas---------");
-console.log("----------opcion 2: Remeras------------");
-console.log("----------opcion 3: Pelotas------------");
-console.log("----------opcion 4: Shorts-------------");
-console.log("----------opcion 5: Medias-------------");
-console.log("----------opcion 6: Cupon--------------");
-console.log("----------opcion 7: Checklist----------");
-console.log("----------opcion 8: Buscar producto----");
-console.log("----------opcion 9: Filtro x categoria-");
-console.log("----------opcion 10: Lista de precios--");
-console.log("----------opcion 0: Finalizar compra---");
+const contenedorCarrito = document.querySelector("#items");
+const totalCompra = document.querySelector(".total-compra");
 
-let producto;
-while (seguirComprando) {
-    producto = prompt("Ingrese una opcion del menu: ");
-    switch (producto) {
-        case "1":
-            procesoCompra(zapatilla);
-            break;
-        case "2":
-            procesoCompra(remeras);
-            break;
-        case "3":
-            procesoCompra(pelotas);
-            break;
-        case "4":
-            procesoCompra(shorts);
-            break;
-        case "5":
-            procesoCompra(medias);
-            break;
-        case "6":
-            caseCupon();
-            break;
-        case "7":
-            checklist();
-            break;
-        case "8":
-            buscarProducto();
-            break;
-        case "9":
-            filtroCategoria();
-            break;
-        case "10":
-            listaPrecios();
-            break;
-        case "0":
-            caseFinalizar();
-            break;
-        default:
-            console.log("opcion no valida, por favor ingrese una opción del menú >:(");
+
+
+const renderCarrito = (carrito, contenedor, totalElemento, descuento) => {
+    contenedor.innerHTML = "";
+    for (const item of carrito) {
+        const linea = document.createElement("p");
+        linea.textContent = `${item.nombre} x ${item.cantidad} = $${item.precio * item.cantidad}`;
+        contenedor.appendChild(linea)
     }
-
+    const total = calcularTotal(carrito)
+    const totalFinal = aplicarDescuento(total, descuento);
+    totalElemento.textContent = `total: $${totalFinal}`;
 }
 
+const formAgregar = document.querySelector("#form-agregar");
+const inputNombre = document.querySelector("#input-nombre");
+const inputPrecio = document.querySelector("#input-precio");
+const inputStock = document.querySelector("#input-stock");
+const selectNuevaCategoria = document.querySelector("#s-categoria");
+
+formAgregar.addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    const nuevoId = productos.length + 1;
+    const nuevo = new Producto(nuevoId, inputNombre.value, Number(inputPrecio.value), Number(inputStock.value), selectNuevaCategoria.value)
+
+    productos.push(nuevo);
+    mensaje.textContent = `se agregó ${nuevo.nombre} al catalogo`;
+    formAgregar.reset();
+    actualizarCatalogo();
+})
+
+const inputCupon = document.querySelector("#cupon");
+const btnCupon = document.querySelector("#btn-cupon");
+
+btnCupon.addEventListener("click", () => {
+    if (esCuponValido(cupones, inputCupon.value)) {
+        descuento = 10;
+        mensaje.textContent = "cupon aplicado : 10% de descuento";
+    } else {
+        mensaje.textContent = "cupon invalido!!!"
+    }
+    renderCarrito(carrito, contenedorCarrito, totalCompra, descuento);
+})

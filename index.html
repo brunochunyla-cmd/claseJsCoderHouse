@@ -4,15 +4,71 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JS - Primera Clase</title>
-    <!-- script conectado desde el head con "defer" -->
+    <title>Coder Sport</title>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
     <script src="js/main.js" defer></script>
+
 </head>
 
 <body>
-    <h1>JavaScript - Modulo 3</h1>
-    <h2>Bruno Diaz</h2>
+    <header class="header">
+        <div data-aos="fade-right">
+            <h1>Coder Sport!</h1>
+        </div>
+        <h2>Tienda de artículos deportivos</h2>
+    </header>
+    <main>
+        <section id="agregar-producto">
+            <h3>Agregar productos</h3>
+            <form id="form-agregar">
+                <input type="text" id="input-nombre" placeholder="Nombre del producto" required>
+                <input type="number" id="input-precio" placeholder="Precio del producto" min="1" required>
+                <input type="number" id="input-stock" placeholder="Stock del producto" min="1" required>
+                <select name="categoria" id="s-categoria">
+                    <option value="calzado">Calzado</option>
+                    <option value="indumentaria">Indumentaria</option>
+                    <option value="media">Medias</option>
+                    <option value="accesorio">Accesorios</option>
+                </select>
+                <button type="submit">Agregar producto</button>
+            </form>
+        </section>
+        <section id="buscar-filtrar">
+            <h3>Buscar o filtrar</h3>
+            <input type="text" id="input-busqueda" placeholder="Buscar producto">
+            <select name="categoria" id="categoria-filtro">
+                <option value="todas">Todas</option>
+                <option value="calzado">Calzado</option>
+                <option value="indumentaria">Indumentaria</option>
+                <option value="media">Medias</option>
+                <option value="accesorio">Accesorio</option>
+            </select>
+        </section>
+        <section id="catalogo">
+            <h3>Catálogo de productos</h3>
+            <div id="productos"></div>
+        </section>
+        <section id="carrito">
+            <h3>Carrito de compras</h3>
+            <div id="items"></div>
+            <h4 class="total-compra"></h4>
+            <input type="text" id="cupon" placeholder="Ingresar cupón">
+            <button id="btn-cupon">validar</button>
+        </section>
+        <section id="sctn-mensaje">
+            <h3>Mensaje</h3>
+            <div id="mensaje"></div>
+        </section>
+    </main>
+    <footer>
 
+    </footer>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init();
+    </script>
 </body>
 
 </html>

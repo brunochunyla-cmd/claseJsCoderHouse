@@ -1,70 +1,66 @@
 CODERSPORT
 ==========
 
-Simulador interactivo de una tienda de artículos deportivos, desarrollado en JavaScript como Pre-Entrega 6: Interactuando con Funciones de Orden Superior.
+Este es mi proyecto de la pre-entrega de DOM y eventos del curso de JavaScript. Es una tienda de articulos deportivos que armé de cero.
 
-El usuario interactúa con el simulador mediante prompt y los resultados se muestran en la consola del navegador (console.log).
-
-
-QUE HACE
---------
-- Permite comprar productos indicando la cantidad, con control de stock.
-- Calcula el subtotal de cada compra y el total acumulado.
-- Aplica un cupón de descuento del 10%.
-- Busca un producto por nombre (sin importar mayúsculas, minúsculas o espacios de más).
-- Filtra productos por categoría.
-- Muestra una lista de precios de todo el catálogo.
+La versión anterior funcionaba con prompt y console.log. Esta vez la reescribí entera para que todo se vea y se maneje desde la página, sin recargar.
 
 
-ESTRUCTURA DE DATOS
--------------------
-Los productos son instancias de la clase Producto, guardadas en el array "productos". Cada objeto tiene 4 propiedades:
-
-- producto:  nombre del producto
-- stock:     unidades disponibles
-- precio:    precio por unidad
-- categoria: categoría (calzado, indumentaria, accesorio, medias)
-
-La clase también incluye el método vender(cantidad), que valida la cantidad ingresada y descuenta el stock.
-
-
-FUNCIONES DE ORDEN SUPERIOR UTILIZADAS
---------------------------------------
-- find:   en buscarProducto(). Busca un producto puntual por su nombre.
-- filter: en filtroCategoria(). Se queda con los productos de la categoría que elige el usuario.
-- map:    en listaPrecios(). Transforma el array de productos en una lista de textos con nombre y precio.
+QUE SE PUEDE HACER
+------------------
+- Ver el catálogo de productos (se dibuja solo a partir de un array).
+- Buscar productos escribiendo en el buscador. Se va filtrando mientras escribís.
+- Filtrar por categoría con el selector.
+- Agregar productos al carrito. Si no hay stock, avisa.
+- Ver el carrito con el subtotal de cada producto y el total.
+- Aplicar un cupón de descuento del 10%. Para probarlo: coder
+- Agregar un producto nuevo al catálogo desde el formulario.
+- Cada acción muestra un mensaje en pantalla (producto agregado, sin stock, cupón válido o inválido).
 
 
-MENU DE OPCIONES
+COMO ESTA ARMADO
 ----------------
-1 a 5: Comprar Zapatillas, Remeras, Pelotas, Shorts o Medias
-6:     Ingresar un cupón
-7:     Ver checklist de productos con sus categorías
-8:     Buscar un producto
-9:     Filtrar por categoría
-10:    Ver lista de precios
-0:     Finalizar la compra
+Los productos son objetos creados con la clase Producto y guardados en un array. Cada uno tiene:
+id, nombre, precio, stock y categoria.
+
+La clase tiene un método vender(cantidad) que revisa que la cantidad sea válida y que alcance el stock. Devuelve un objeto con ok (true o false) y un mensaje para mostrar en pantalla.
+
+Las funciones que calculan y buscan reciben todo por parámetro y devuelven un resultado, sin usar variables de afuera. Esto lo corregí porque en la entrega anterior la profe me marcó que no era buena práctica.
+
+- filtrarProductos: usa filter para buscar por nombre y categoría.
+- buscarPorId: usa find para encontrar un producto por su id.
+- calcularTotal: usa reduce para sumar el total del carrito.
+- aplicarDescuento: calcula el total con el descuento.
+- esCuponValido: revisa si el cupón existe.
+
+Después hay dos funciones que dibujan en pantalla con innerHTML: cardsProductos (el catálogo) y renderCarrito (el carrito y el total).
 
 
+EVENTOS QUE USE
+---------------
+- keyup en el buscador: filtra mientras se escribe.
+- change en el selector de categoría: filtra por categoría.
+- click en el catálogo: agrega el producto al carrito. Lo puse en el contenedor y no en cada botón porque las cards se vuelven a dibujar todo el tiempo.
+- submit en el formulario: agrega un producto nuevo (con preventDefault para que no se recargue la página).
+- click en el botón del cupón: aplica el descuento.
 
 
-TECNOLOGÍAS
------------
-- HTML5
-- JavaScript
-
-
-ESTRUCTURA DEL REPOSITORIO
---------------------------
+ARCHIVOS
+--------
 index.html
-script.js
+css/styles.css
+js/main.js
 README.txt
 
 
-ESTUDIANTE
------
-Bruno Diaz - Proyecto del curso de JavaScript.
+COMO USARLO
+-----------
+Descargar el repo, abrir index.html en el navegador y listo.
 
-PD
------
-Ya no se me ocurren cases para agregarle 😅.
+
+TECNOLOGIAS
+-----------
+HTML, CSS y JavaScript. Nada de librerías.
+
+
+Hecho por Tulon
