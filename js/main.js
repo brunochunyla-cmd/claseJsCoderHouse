@@ -62,7 +62,7 @@ const cardsProductos = (lista, contenedor) => {
         <p> precio: $${producto.precio}</p>
         <p> stock: ${producto.stock}</p>
         <p> categoria: ${producto.categoria}</p>
-        <button id=${producto.id} class="btn-agregar">Agregar al carrito</button>
+        <button data-id=${producto.id} class="btn-agregar">Agregar al carrito</button>
         </article>`
         contenedor.appendChild(card);
     }
