@@ -60,7 +60,7 @@ Descargar el repo, abrir index.html en el navegador y listo.
 
 TECNOLOGIAS
 -----------
-HTML, CSS y JavaScript. Nada de librerías.
+HTML, CSS, JavaScript y una animacion de AOS.
 
 
-Hecho por Tulon
+Hecho por Bruno Diaz 
