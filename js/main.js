@@ -7,9 +7,6 @@ class Producto {
         this.categoria = categoria;
     }
     vender(cantidad) {
-        if (!Number.isInteger(cantidad) || cantidad <= 0) {
-            return { ok: false, msg: `La cantidad debe ser un número entero positivo` };
-        }
         if (cantidad > this.stock) {
             return { ok: false, msg: `no hay suficiente stock` };
         }
@@ -25,27 +22,22 @@ const productos = [
     new Producto(4, "medias", 20, 25, "media"),
     new Producto(5, "pelota", 15, 33, "accesorio")
 ]
-const filtrarProductos = (lista, texto, categoria) => {
-    return lista.filter(producto => producto.nombre.toLowerCase().includes(texto.toLowerCase()) && (categoria === "todas" || producto.categoria === categoria))
-}
+const filtrarProductos = (lista, texto, categoria) => lista.filter(producto => producto.nombre.toLowerCase().includes(texto.toLowerCase()) && (categoria === "todas" || producto.categoria === categoria))
 
-const buscarPorId = (lista, id) => {
-    return lista.find(producto => producto.id === id);
-}
 
-const calcularTotal = (carrito) => {
-    return carrito.reduce((total, producto) => total + producto.precio * producto.cantidad, 0)
-}
-const aplicarDescuento = (total, porcentaje) => {
-    return total - (total * porcentaje / 100);
-}
+const buscarPorId = (lista, id) => lista.find(producto => producto.id === id);
+
+
+const calcularTotal = (carrito) => carrito.reduce((total, producto) => total + producto.precio * producto.cantidad, 0)
+
+const aplicarDescuento = (total, porcentaje) => total - (total * porcentaje / 100);
+
 
 const cupones = ["coder", "pipzas", "caballedo", "pefeto"];
 let descuento = 0;
 
-const esCuponValido = (lista, codigo) => {
-    return lista.includes(codigo.trim().toLowerCase());
-}
+const esCuponValido = (lista, codigo) => lista.includes(codigo.trim().toLowerCase());
+
 
 
 
@@ -53,7 +45,7 @@ const contenedorProductos = document.querySelector("#productos");
 
 const cardsProductos = (lista, contenedor) => {
     contenedor.innerHTML = "";
-    for (const producto of lista) {
+    lista.forEach(producto => {
         let card = document.createElement("div");
         card.className = "card";
         card.innerHTML = `
@@ -62,10 +54,10 @@ const cardsProductos = (lista, contenedor) => {
         <p> precio: $${producto.precio}</p>
         <p> stock: ${producto.stock}</p>
         <p> categoria: ${producto.categoria}</p>
-        <button data-id=${producto.id} class="btn-agregar">Agregar al carrito</button>
+        <button id="${producto.id}" class="btn-agregar">Agregar al carrito</button>
         </article>`
         contenedor.appendChild(card);
-    }
+    })
 }
 
 cardsProductos(productos, contenedorProductos);
@@ -89,7 +81,7 @@ const mensaje = document.querySelector("#mensaje");
 
 contenedorProductos.addEventListener("click", (evento) => {
     if (evento.target.matches(".btn-agregar")) {
-        const id = Number(evento.target.dataset.id);
+        const id = Number(evento.target.id);
         const producto = buscarPorId(productos, id);
         const resultado = producto.vender(1);
         if (resultado.ok) {
@@ -117,11 +109,11 @@ const totalCompra = document.querySelector(".total-compra");
 
 const renderCarrito = (carrito, contenedor, totalElemento, descuento) => {
     contenedor.innerHTML = "";
-    for (const item of carrito) {
+    carrito.forEach(item => {
         const linea = document.createElement("p");
         linea.textContent = `${item.nombre} x ${item.cantidad} = $${item.precio * item.cantidad}`;
-        contenedor.appendChild(linea)
-    }
+        contenedor.appendChild(linea);
+    });
     const total = calcularTotal(carrito)
     const totalFinal = aplicarDescuento(total, descuento);
     totalElemento.textContent = `total: $${totalFinal}`;
