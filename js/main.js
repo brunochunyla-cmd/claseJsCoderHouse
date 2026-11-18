@@ -39,8 +39,6 @@ let descuento = 0;
 const esCuponValido = (lista, codigo) => lista.includes(codigo.trim().toLowerCase());
 
 
-
-
 const contenedorProductos = document.querySelector("#productos");
 
 const cardsProductos = (lista, contenedor) => {
@@ -72,7 +70,12 @@ const actualizarCatalogo = () => {
     cardsProductos(productosFiltrados, contenedorProductos);
 }
 
-const carrito = [];
+const guardarCarrito = (clave, datos) => localStorage.setItem(clave, JSON.stringify(datos));
+
+const cargarCarrito = (clave) => JSON.parse(localStorage.getItem(clave)) ?? []
+
+
+let carrito = cargarCarrito("carrito")
 
 inputBusqueda.addEventListener("keyup", actualizarCatalogo)
 selectCategoria.addEventListener("change", actualizarCatalogo);
@@ -86,6 +89,7 @@ contenedorProductos.addEventListener("click", (evento) => {
         const resultado = producto.vender(1);
         if (resultado.ok) {
             agregarAlCarrito(carrito, producto, 1);
+            guardarCarrito("carrito", carrito)
             renderCarrito(carrito, contenedorCarrito, totalCompra, descuento);
         }
         mensaje.textContent = resultado.msg;
