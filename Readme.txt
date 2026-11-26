@@ -62,5 +62,12 @@ TECNOLOGIAS
 -----------
 HTML, CSS, JavaScript y una animacion de AOS.
 
+Mensaje para el profesor: profe quite el metodo matches del simulador como se solicito, el programa sigue funcionando con normalidad, pero hay un problema
+que no se como resolver; al hacer click en el boton de comprar producto, se suma al carrito sin problema, pero si hago click en cualquier parte del producto
+siempre y cuando no sea en el boton, me tira un error de consola main.js:86 Uncaught TypeError: evento.target is not a function
+    at HTMLDivElement.<anonymous> (main.js:86:16)
+﻿
+no afecta el funcionamiento del simulador, pero me gustaria saber que me recomendarian para solucionarlo.
+quedo atento a su devolución!
 
 Hecho por Bruno Diaz 

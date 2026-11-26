@@ -15,13 +15,14 @@ class Producto {
     }
 }
 
-const productos = [
+const productosIniciales = [
     new Producto(1, "zapatilla", 100, 10, "calzado"),
     new Producto(2, "remera", 50, 20, "indumentaria"),
     new Producto(3, "short", 30, 15, "indumentaria"),
     new Producto(4, "medias", 20, 25, "media"),
     new Producto(5, "pelota", 15, 33, "accesorio")
 ]
+
 const filtrarProductos = (lista, texto, categoria) => lista.filter(producto => producto.nombre.toLowerCase().includes(texto.toLowerCase()) && (categoria === "todas" || producto.categoria === categoria))
 
 
@@ -45,20 +46,35 @@ const cardsProductos = (lista, contenedor) => {
     contenedor.innerHTML = "";
     lista.forEach(producto => {
         let card = document.createElement("div");
-        card.className = "card";
+        card.id = ("card" + producto.id);
         card.innerHTML = `
-        <article class="card-product">
+        <article id="card-product${producto.id}">
         <h3>${producto.nombre}</h3>
         <p> precio: $${producto.precio}</p>
         <p> stock: ${producto.stock}</p>
         <p> categoria: ${producto.categoria}</p>
-        <button id="${producto.id}" class="btn-agregar">Agregar al carrito</button>
+        <button id="${producto.id}">Agregar al carrito</button>
         </article>`
         contenedor.appendChild(card);
+        const btnAgregar = document.getElementById(producto.id)
+        btnAgregar.addEventListener("click", () => {
+
+            const resultado = producto.vender(1);
+            if (resultado.ok) {
+                agregarAlCarrito(carrito, producto, 1);
+                guardarInStorage("carrito", carrito)
+                guardarInStorage("productos", productos)
+                renderCarrito(carrito, contenedorCarrito, totalCompra, descuento);
+            }
+            mensaje.textContent = resultado.msg;
+            actualizarCatalogo();
+        }
+        )
     })
 }
 
-cardsProductos(productos, contenedorProductos);
+
+
 
 const inputBusqueda = document.querySelector("#input-busqueda");
 const selectCategoria = document.querySelector("#categoria-filtro");
@@ -70,32 +86,25 @@ const actualizarCatalogo = () => {
     cardsProductos(productosFiltrados, contenedorProductos);
 }
 
-const guardarCarrito = (clave, datos) => localStorage.setItem(clave, JSON.stringify(datos));
+const cargarProductos = () => JSON.parse(localStorage.getItem("productos"))?.map(({ id, nombre, precio, stock, categoria }) => new Producto(id, nombre, precio, stock, categoria)) ?? productosIniciales
+
+const productos = cargarProductos()
+
+const guardarInStorage = (clave, datos) => localStorage.setItem(clave, JSON.stringify(datos));
 
 const cargarCarrito = (clave) => JSON.parse(localStorage.getItem(clave)) ?? []
 
 
 let carrito = cargarCarrito("carrito")
 
+
+cardsProductos(productos, contenedorProductos);
+
 inputBusqueda.addEventListener("keyup", actualizarCatalogo)
 selectCategoria.addEventListener("change", actualizarCatalogo);
 
 const mensaje = document.querySelector("#mensaje");
 
-contenedorProductos.addEventListener("click", (evento) => {
-    if (evento.target.matches(".btn-agregar")) {
-        const id = Number(evento.target.id);
-        const producto = buscarPorId(productos, id);
-        const resultado = producto.vender(1);
-        if (resultado.ok) {
-            agregarAlCarrito(carrito, producto, 1);
-            guardarCarrito("carrito", carrito)
-            renderCarrito(carrito, contenedorCarrito, totalCompra, descuento);
-        }
-        mensaje.textContent = resultado.msg;
-        actualizarCatalogo();
-    }
-})
 
 const agregarAlCarrito = (carrito, producto, cantidad) => {
     const existente = carrito.find(item => item.id === producto.id)
@@ -107,21 +116,33 @@ const agregarAlCarrito = (carrito, producto, cantidad) => {
 }
 
 const contenedorCarrito = document.querySelector("#items");
-const totalCompra = document.querySelector(".total-compra");
+const totalCompra = document.querySelector("#total-compra");
 
 
 
-const renderCarrito = (carrito, contenedor, totalElemento, descuento) => {
+const renderCarrito = (cart, contenedor, totalElemento, descuento) => {
     contenedor.innerHTML = "";
-    carrito.forEach(item => {
-        const linea = document.createElement("p");
-        linea.textContent = `${item.nombre} x ${item.cantidad} = $${item.precio * item.cantidad}`;
+    cart.forEach(item => {
+        const linea = document.createElement("article");
+        linea.innerHTML = `
+        <p>${item.nombre} x ${item.cantidad} = $${item.precio * item.cantidad}</p>
+        <button id="eliminar-${item.id}">✕</button>`
         contenedor.appendChild(linea);
+        const eliminar = document.getElementById(`eliminar-${item.id}`)
+        eliminar.addEventListener("click", () => {
+            let posicion = carrito.findIndex(elemento => elemento.id === item.id);
+            carrito.splice(posicion, 1);
+            guardarInStorage("carrito", carrito);
+            renderCarrito(carrito, contenedorCarrito, totalCompra, descuento)
+        })
+
     });
     const total = calcularTotal(carrito)
     const totalFinal = aplicarDescuento(total, descuento);
     totalElemento.textContent = `total: $${totalFinal}`;
 }
+
+
 
 const formAgregar = document.querySelector("#form-agregar");
 const inputNombre = document.querySelector("#input-nombre");
@@ -135,6 +156,7 @@ formAgregar.addEventListener("submit", (evento) => {
     const nuevo = new Producto(nuevoId, inputNombre.value, Number(inputPrecio.value), Number(inputStock.value), selectNuevaCategoria.value)
 
     productos.push(nuevo);
+    guardarInStorage("productos", productos)
     mensaje.textContent = `se agregó ${nuevo.nombre} al catalogo`;
     formAgregar.reset();
     actualizarCatalogo();
@@ -144,11 +166,11 @@ const inputCupon = document.querySelector("#cupon");
 const btnCupon = document.querySelector("#btn-cupon");
 
 btnCupon.addEventListener("click", () => {
-    if (esCuponValido(cupones, inputCupon.value)) {
-        descuento = 10;
-        mensaje.textContent = "cupon aplicado : 10% de descuento";
-    } else {
-        mensaje.textContent = "cupon invalido!!!"
-    }
+    esCuponValido(cupones, inputCupon.value) ? descuento = 10 : descuento = 0;
+    descuento > 0 ? mensaje.textContent = "cupon aplicado : 10% de descuento" : mensaje.textContent = "cupon invalido!!!"
+
     renderCarrito(carrito, contenedorCarrito, totalCompra, descuento);
 })
+
+renderCarrito(carrito, contenedorCarrito, totalCompra, descuento)
+

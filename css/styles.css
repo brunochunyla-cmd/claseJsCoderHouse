@@ -126,7 +126,7 @@ button:active {
     gap: 16px;
 }
 
-.card {
+#productos div {
     background-color: var(--fondo);
     border: 1px solid var(--borde);
     border-radius: 12px;
@@ -134,37 +134,44 @@ button:active {
     transition: transform 0.2s, border-color 0.2s;
 }
 
-.card:hover {
+#productos div:hover {
     transform: translateY(-4px);
     border-color: var(--acento);
 }
 
-.card-product h3 {
+#producto article h3 {
     margin: 0 0 8px;
     text-transform: capitalize;
     color: var(--texto);
 }
 
-.card-product p {
+#producto article p {
     margin: 4px 0;
     color: var(--texto-suave);
     font-size: 0.95rem;
 }
 
-.btn-agregar {
+#producto article button {
     width: 100%;
     margin-top: 12px;
 }
 
 /* ===== Carrito ===== */
-#items p {
+#items {
+    display: grid;
+    grid-template-columns: 1fr, 1fr;
+}
+
+#items article {
+    display: flex;
+    justify-content: space-between;
     margin: 0;
     padding: 10px 0;
     border-bottom: 1px solid var(--borde);
     text-transform: capitalize;
 }
 
-.total-compra {
+#total-compra {
     margin: 16px 0;
     font-size: 1.4rem;
     color: var(--ok);
