@@ -214,10 +214,10 @@ renderCarrito(carrito, contenedorCarrito, totalCompra, descuento)
 const obtenerProductos = () => {
     return new Promise((resolve, reject) => {
         setTimeout(() => {
+            resolve(productos);
             if (productos.length === 0) {
                 reject(new Error("Error al recibir datos!"))
             }
-            resolve(productos);
         }, 2000);
     });
 };

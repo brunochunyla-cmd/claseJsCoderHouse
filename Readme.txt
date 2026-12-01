@@ -62,9 +62,16 @@ TECNOLOGIAS
 -----------
 HTML, CSS, JavaScript y una animacion de AOS.
 
-Mensaje para el profesor: pude solucionar el problema que habia comentado.
-estoy abierto a cualquier recomendacion para mejorar el simulador, en la proxima entrega trataré
-de hacer el carrito en un html aparte o ubicarlo de mejor manera.
-Saludos!!!!
+para cumplir los requisitos de la pre-entrega 9 hice los siguiente:
+- agregue un temporizador de 3 segundos que aparace debajo del h2 que se dibuja desde el main.js en el cual le muesta un cupon aleatorio
+al usuario para que tenga un descuento en su compra
+- agregue una promise la cual simula pedir productos de un servidor externo y tiene un tiempo de espera de 2 segundos si los productos 
+dan 0 new Error rechaza la promesa para que lo atrape el chatch
+- agregue una funcion async con try, catch, y finally<-(fue lo que mas me costo: pensar que mensaje poner) al final puse "carga finalizada"
+
+con respectos a mejoras del simulador modifique el carrito y lo puse a un costado con bootstrap muuuuucho mejor visualmente
+botones + y - lo cual me recomendo el profe jisus y la opcion de elminar un producto del carrito devuelve el stock(que antes no lo hacia)
+y con respecto al formulario para agregar prodcutos paso a admin.html que seria una pagina para "administradores" que contiene su propio admin.js
+lo unico que me quedo pendiente es evitar los duplicados dentro del formulario y poder quitar o editar productos
 
 Hecho por Bruno Diaz 
