@@ -37,6 +37,14 @@ const aplicarDescuento = (total, porcentaje) => total - (total * porcentaje / 10
 const cupones = ["coder", "pipzas", "caballedo", "pefeto"];
 let descuento = 0;
 
+setTimeout(() => {
+    const cpn = document.getElementById("cpn-timeout")
+    const indice = Math.floor(Math.random() * cupones.length);
+    cpn.innerHTML = `
+        <p>cupon de descuento solo para vos!😉</p>
+        <p>"${cupones[indice]}"</p> `;
+}, 3000);
+
 const esCuponValido = (lista, codigo) => lista.includes(codigo.trim().toLowerCase());
 
 
@@ -98,7 +106,7 @@ const cargarCarrito = (clave) => JSON.parse(localStorage.getItem(clave)) ?? []
 let carrito = cargarCarrito("carrito")
 
 
-cardsProductos(productos, contenedorProductos);
+const cargarCatalogo = (lista) => { cardsProductos(lista, contenedorProductos) };
 
 inputBusqueda.addEventListener("keyup", actualizarCatalogo)
 selectCategoria.addEventListener("change", actualizarCatalogo);
@@ -125,15 +133,56 @@ const renderCarrito = (cart, contenedor, totalElemento, descuento) => {
     cart.forEach(item => {
         const linea = document.createElement("article");
         linea.innerHTML = `
-        <p>${item.nombre} x ${item.cantidad} = $${item.precio * item.cantidad}</p>
+        <p>${item.nombre} = $${item.precio * item.cantidad}</p>
+        <div id="botones-${item.id}">
+        <button id="sumar-${item.id}">+</button>
+        <p>${item.cantidad}</p>
+        <button id="restar-${item.id}">-</button>
+        </div>
         <button id="eliminar-${item.id}">✕</button>`
         contenedor.appendChild(linea);
         const eliminar = document.getElementById(`eliminar-${item.id}`)
         eliminar.addEventListener("click", () => {
             let posicion = carrito.findIndex(elemento => elemento.id === item.id);
+            let stockProducto = buscarPorId(productos, item.id);
+            stockProducto.stock = stockProducto.stock + item.cantidad;
+            mensaje.textContent = `se elimino ${item.nombre} del carrito`;
             carrito.splice(posicion, 1);
             guardarInStorage("carrito", carrito);
+            guardarInStorage("productos", productos);
             renderCarrito(carrito, contenedorCarrito, totalCompra, descuento)
+            actualizarCatalogo();
+        })
+        const btnSumar = document.getElementById(`sumar-${item.id}`);
+        const btnRestar = document.getElementById(`restar-${item.id}`);
+
+        btnSumar.addEventListener("click", () => {
+            const subir = buscarPorId(productos, item.id);
+            const venta = subir.vender(1);
+            if (venta.ok) {
+                item.cantidad = item.cantidad + 1;
+                mensaje.textContent = venta.msg;
+                guardarInStorage("carrito", carrito);
+                guardarInStorage("productos", productos);
+                renderCarrito(carrito, contenedorCarrito, totalCompra, descuento);
+                actualizarCatalogo();
+            } else {
+                mensaje.textContent = venta.msg;
+            }
+        })
+        btnRestar.addEventListener("click", () => {
+            const bajar = buscarPorId(productos, item.id);
+            if (item.cantidad > 1) {
+                const quitar = bajar.vender(-1);
+                item.cantidad = item.cantidad - 1;
+                mensaje.textContent = "se quito 1 unidad del carrito";
+                guardarInStorage("carrito", carrito);
+                guardarInStorage("productos", productos);
+                renderCarrito(carrito, contenedorCarrito, totalCompra, descuento);
+                actualizarCatalogo();
+            } else {
+                mensaje.textContent = "no se pueden quitar mas unidades, si desea eliminar el producto del carrito haga click en la X";
+            }
         })
 
     });
@@ -144,23 +193,9 @@ const renderCarrito = (cart, contenedor, totalElemento, descuento) => {
 
 
 
-const formAgregar = document.querySelector("#form-agregar");
-const inputNombre = document.querySelector("#input-nombre");
-const inputPrecio = document.querySelector("#input-precio");
-const inputStock = document.querySelector("#input-stock");
-const selectNuevaCategoria = document.querySelector("#s-categoria");
+// aca se quito el listener que agregaba productos al catalogo, ya que se encuentra en el archivo admin.js
 
-formAgregar.addEventListener("submit", (evento) => {
-    evento.preventDefault();
-    const nuevoId = productos.length + 1;
-    const nuevo = new Producto(nuevoId, inputNombre.value, Number(inputPrecio.value), Number(inputStock.value), selectNuevaCategoria.value)
-
-    productos.push(nuevo);
-    guardarInStorage("productos", productos)
-    mensaje.textContent = `se agregó ${nuevo.nombre} al catalogo`;
-    formAgregar.reset();
-    actualizarCatalogo();
-})
+const estado = document.getElementById('estado');
 
 const inputCupon = document.querySelector("#cupon");
 const btnCupon = document.querySelector("#btn-cupon");
@@ -174,3 +209,30 @@ btnCupon.addEventListener("click", () => {
 
 renderCarrito(carrito, contenedorCarrito, totalCompra, descuento)
 
+
+
+const obtenerProductos = () => {
+    return new Promise((resolve, reject) => {
+        setTimeout(() => {
+            if (productos.length === 0) {
+                reject(new Error("Error al recibir datos!"))
+            }
+            resolve(productos);
+        }, 2000);
+    });
+};
+
+const mostrarProductos = async () => {
+    try {
+        mensaje.textContent = "cargando productos..."
+        const produ = await obtenerProductos();
+        cargarCatalogo(produ);
+        mensaje.textContent = `Se cargaron ${produ.length} productos!`
+    } catch {
+        mensaje.textContent = "Error al cargar catalogo!"
+    } finally {
+        estado.textContent = "carga finalizada"
+    }
+};
+
+mostrarProductos()

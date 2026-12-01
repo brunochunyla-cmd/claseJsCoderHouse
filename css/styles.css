@@ -157,18 +157,102 @@ button:active {
 }
 
 /* ===== Carrito ===== */
-#items {
-    display: grid;
-    grid-template-columns: 1fr, 1fr;
+
+/* ===== Botón para abrir el carrito ===== */
+/* Fijo arriba a la derecha, por encima del panel */
+#btn-carrito {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 1100;
 }
 
+/* ===== Panel del carrito (el que anima Bootstrap) ===== */
+/* Pegado al borde derecho y a toda la altura de la pantalla */
+#collapseWidthExample {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1000;
+    overflow-y: auto;
+    box-shadow: -8px 0 24px rgba(0, 0, 0, 0.5);
+}
+
+/* Ancho fijo para que el contenido no se deforme mientras se desliza */
+#collapseWidthExample .card {
+    width: min(360px, 100vw);
+    min-height: 100%;
+    background-color: var(--superficie);
+    color: var(--texto);
+    border: none;
+    border-left: 1px solid var(--borde);
+    border-radius: 0;
+}
+
+/* Espacio arriba para que el botón no tape el título */
+#collapseWidthExample .card-body {
+    padding: 64px 16px 16px;
+}
+
+/* La sección ya está dentro de una card: le saco su propio fondo y borde */
+#carrito {
+    background: transparent;
+    border: none;
+    padding: 0;
+}
+
+/* ===== Líneas del carrito ===== */
+/* Nombre a la izquierda, controles al medio, ✕ a la derecha */
 #items article {
     display: flex;
-    justify-content: space-between;
-    margin: 0;
+    align-items: center;
+    gap: 0.6rem;
     padding: 10px 0;
     border-bottom: 1px solid var(--borde);
     text-transform: capitalize;
+}
+
+/* El nombre ocupa todo el espacio libre */
+#items article>p {
+    flex: 1;
+    margin: 0;
+}
+
+/* Grupo + cantidad − en una fila */
+#items article>div {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+#items article>div p {
+    margin: 0;
+    min-width: 1.5rem;
+    text-align: center;
+    font-weight: bold;
+}
+
+/* Botones chicos y redondos (+, − y ✕) */
+#items article button {
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+}
+
+/* La ✕ va sin relleno para que no compita con + y − */
+#items article>button {
+    background: transparent;
+    border: 1px solid var(--acento);
+    color: var(--acento);
+}
+
+#items article>button:hover {
+    background: var(--acento);
+    color: #111;
 }
 
 #total-compra {
@@ -179,6 +263,7 @@ button:active {
 
 #cupon {
     margin-right: 8px;
+    width: 60%;
 }
 
 /* ===== Mensajes de feedback ===== */
@@ -186,7 +271,8 @@ button:active {
     margin-bottom: 8px;
 }
 
-#mensaje {
+#mensaje,
+#estado {
     min-height: 24px;
     padding: 10px 14px;
     border-left: 4px solid var(--acento);
