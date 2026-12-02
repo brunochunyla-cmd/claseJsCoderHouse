@@ -15,14 +15,6 @@ class Producto {
     }
 }
 
-const productosIniciales = [
-    new Producto(1, "zapatilla", 100, 10, "calzado"),
-    new Producto(2, "remera", 50, 20, "indumentaria"),
-    new Producto(3, "short", 30, 15, "indumentaria"),
-    new Producto(4, "medias", 20, 25, "media"),
-    new Producto(5, "pelota", 15, 33, "accesorio")
-]
-
 const filtrarProductos = (lista, texto, categoria) => lista.filter(producto => producto.nombre.toLowerCase().includes(texto.toLowerCase()) && (categoria === "todas" || producto.categoria === categoria))
 
 
@@ -73,8 +65,10 @@ const cardsProductos = (lista, contenedor) => {
                 guardarInStorage("carrito", carrito)
                 guardarInStorage("productos", productos)
                 renderCarrito(carrito, contenedorCarrito, totalCompra, descuento);
+                mostrarToast(resultado.msg, 1500, "linear-gradient(to right, #00b09b, #96c93d)");
+            } else {
+                mostrarToast(resultado.msg, 1500, "linear-gradient(to right, #f50606, #520f0f)");
             }
-            mensaje.textContent = resultado.msg;
             actualizarCatalogo();
         }
         )
@@ -94,7 +88,7 @@ const actualizarCatalogo = () => {
     cardsProductos(productosFiltrados, contenedorProductos);
 }
 
-const cargarProductos = () => JSON.parse(localStorage.getItem("productos"))?.map(({ id, nombre, precio, stock, categoria }) => new Producto(id, nombre, precio, stock, categoria)) ?? productosIniciales
+const cargarProductos = () => JSON.parse(localStorage.getItem("productos"))?.map(({ id, nombre, precio, stock, categoria }) => new Producto(id, nombre, precio, stock, categoria)) ?? [];
 
 const productos = cargarProductos()
 
@@ -110,9 +104,6 @@ const cargarCatalogo = (lista) => { cardsProductos(lista, contenedorProductos) }
 
 inputBusqueda.addEventListener("keyup", actualizarCatalogo)
 selectCategoria.addEventListener("change", actualizarCatalogo);
-
-const mensaje = document.querySelector("#mensaje");
-
 
 const agregarAlCarrito = (carrito, producto, cantidad) => {
     const existente = carrito.find(item => item.id === producto.id)
@@ -146,7 +137,7 @@ const renderCarrito = (cart, contenedor, totalElemento, descuento) => {
             let posicion = carrito.findIndex(elemento => elemento.id === item.id);
             let stockProducto = buscarPorId(productos, item.id);
             stockProducto.stock = stockProducto.stock + item.cantidad;
-            mensaje.textContent = `se elimino ${item.nombre} del carrito`;
+            mostrarToast(`se elimino ${item.nombre} del carrito`, 1500, "linear-gradient(to right, #f50606, #520f0f)");
             carrito.splice(posicion, 1);
             guardarInStorage("carrito", carrito);
             guardarInStorage("productos", productos);
@@ -161,13 +152,13 @@ const renderCarrito = (cart, contenedor, totalElemento, descuento) => {
             const venta = subir.vender(1);
             if (venta.ok) {
                 item.cantidad = item.cantidad + 1;
-                mensaje.textContent = venta.msg;
+                mostrarToast(venta.msg, 1500, "linear-gradient(to right, #00b09b, #96c93d)");
                 guardarInStorage("carrito", carrito);
                 guardarInStorage("productos", productos);
                 renderCarrito(carrito, contenedorCarrito, totalCompra, descuento);
                 actualizarCatalogo();
             } else {
-                mensaje.textContent = venta.msg;
+                mostrarToast(venta.msg, 1500, "linear-gradient(to right, #f50606, #520f0f)");
             }
         })
         btnRestar.addEventListener("click", () => {
@@ -175,13 +166,13 @@ const renderCarrito = (cart, contenedor, totalElemento, descuento) => {
             if (item.cantidad > 1) {
                 const quitar = bajar.vender(-1);
                 item.cantidad = item.cantidad - 1;
-                mensaje.textContent = "se quito 1 unidad del carrito";
+                mostrarToast(`se quito 1 unidad de ${item.nombre} del carrito`, 1000, "linear-gradient(to right, #f50606, #520f0f)");
                 guardarInStorage("carrito", carrito);
                 guardarInStorage("productos", productos);
                 renderCarrito(carrito, contenedorCarrito, totalCompra, descuento);
                 actualizarCatalogo();
             } else {
-                mensaje.textContent = "no se pueden quitar mas unidades, si desea eliminar el producto del carrito haga click en la X";
+                mostrarToast("no se pueden quitar mas unidades, si desea eliminar el producto del carrito haga click en la X", 1500, "linear-gradient(to right, #ff6b1a, #ff8a45)");
             }
         })
 
@@ -191,10 +182,6 @@ const renderCarrito = (cart, contenedor, totalElemento, descuento) => {
     totalElemento.textContent = `total: $${totalFinal}`;
 }
 
-
-
-// aca se quito el listener que agregaba productos al catalogo, ya que se encuentra en el archivo admin.js
-
 const estado = document.getElementById('estado');
 
 const inputCupon = document.querySelector("#cupon");
@@ -202,7 +189,8 @@ const btnCupon = document.querySelector("#btn-cupon");
 
 btnCupon.addEventListener("click", () => {
     esCuponValido(cupones, inputCupon.value) ? descuento = 10 : descuento = 0;
-    descuento > 0 ? mensaje.textContent = "cupon aplicado : 10% de descuento" : mensaje.textContent = "cupon invalido!!!"
+    descuento > 0 ? mostrarToast("cupon aplicado : 10% de descuento", 1000, "linear-gradient(to right, #00b09b, #96c93d)") : mostrarToast("cupon invalido!", 1500, "linear-gradient(to right, #f50606, #520f0f)")
+
 
     renderCarrito(carrito, contenedorCarrito, totalCompra, descuento);
 })
@@ -211,28 +199,36 @@ renderCarrito(carrito, contenedorCarrito, totalCompra, descuento)
 
 
 
-const obtenerProductos = () => {
-    return new Promise((resolve, reject) => {
-        setTimeout(() => {
-            resolve(productos);
-            if (productos.length === 0) {
-                reject(new Error("Error al recibir datos!"))
-            }
-        }, 2000);
-    });
-};
+const obtenerProductos = async () => {
+    const respuesta = await fetch("./json/data.json");
+    if (!respuesta.ok) {
+        throw new Error("Error al obtener productos");
+    }
+    const produ = await respuesta.json();
+    return produ.map(({ id, nombre, precio, stock, categoria }) => new Producto(id, nombre, precio, stock, categoria));
 
+}
+
+const mostrarToast = (texto, duracion, color) => {
+    Toastify({ text: texto, duration: duracion, position: "left", style: { background: color } }).showToast()
+}
 const mostrarProductos = async () => {
     try {
-        mensaje.textContent = "cargando productos..."
-        const produ = await obtenerProductos();
-        cargarCatalogo(produ);
-        mensaje.textContent = `Se cargaron ${produ.length} productos!`
+        estado.textContent = "cargando productos..."
+        const productosTraidos = await obtenerProductos();
+        if (productos.length === 0) {
+            productosTraidos.forEach(producto => productos.push(producto));
+            guardarInStorage("productos", productos);
+        }
+        cargarCatalogo(productos);
+        mostrarToast("catalogo cargado correctamente", 3000, "linear-gradient(to right, #00b09b, #96c93d)")
     } catch {
-        mensaje.textContent = "Error al cargar catalogo!"
-    } finally {
-        estado.textContent = "carga finalizada"
-    }
-};
 
+        mostrarToast("error al cargar el catalogo", 3000, "linear-gradient(to right, #f50606, #520f0f)")
+
+    } finally {
+        estado.textContent = "";
+    };
+}
 mostrarProductos()
+

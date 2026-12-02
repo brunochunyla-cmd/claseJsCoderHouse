@@ -1,0 +1,37 @@
+[
+    {
+        "id": 1,
+        "nombre": "zapatilla",
+        "precio": 100,
+        "stock": 10,
+        "categoria": "calzado"
+    },
+    {
+        "id": 2,
+        "nombre": "remera",
+        "precio": 50,
+        "stock": 20,
+        "categoria": "indumentaria"
+    },
+    {
+        "id": 3,
+        "nombre": "short",
+        "precio": 30,
+        "stock": 15,
+        "categoria": "indumentaria"
+    },
+    {
+        "id": 4,
+        "nombre": "medias",
+        "precio": 20,
+        "stock": 25,
+        "categoria": "media"
+    },
+    {
+        "id": 5,
+        "nombre": "pelota",
+        "precio": 15,
+        "stock": 33,
+        "categoria": "accesorio"
+    }
+]
