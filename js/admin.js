@@ -44,6 +44,6 @@ formAgregar.addEventListener("submit", (evento) => {
 
     productos.push(nuevo);
     guardarInStorage("productos", productos)
-    mensaje.textContent = `se agregó ${nuevo.nombre} al catalogo`;
+    Toastify({ text: "producto agregado correctamente", duration: 3000, position: "left", style: { background: "linear-gradient(to right, #00b09b, #96c93d)" } }).showToast()
     formAgregar.reset();
 })
